@@ -10,12 +10,25 @@ services:
     # host networking: it reaches the game server on 127.0.0.1 (login, channels, the admin port's bot routes) and
     # binds its page's port directly
     network_mode: host
+    # Memory limit: 512 MiB (Node + libuv thread pool).
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    # Log rotation: keep last 5 files, 10 MB each.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     env_file: .env
     environment:
       VOYAGE_ASSETS: /voyage-assets
       VOYAGE_BOTS_DATA: /app/data
       VOYAGE_SERVER_DATA: /voyage-server-data
       VOYAGE_SERVER_SCRIPTS: /voyage-server-scripts
+      # libuv thread pool for crypto/fs; 8 threads keeps async I/O smooth.
+      UV_THREADPOOL_SIZE: "8"
     volumes:
       # The assets folder the extractor made, shared with Voyage-Server: read only
       - ${VOYAGE_ASSETS:-../voyage-assets}:/voyage-assets:ro
